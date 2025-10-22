@@ -1,0 +1,263 @@
+import React, { useState, useEffect } from "react";
+
+// Convite de Formatura em React + Tailwind CSS
+// Instruções de uso (README breve):
+// 1) Projeto React com Tailwind configurado (Create React App / Vite + Tailwind).
+// 2) Adicione as fonts no index.html (ex.: Playfair Display para títulos e Inter/Merriweather para texto).
+// 3) Substitua `/assets/emblema.png` e `/assets/moodboard.jpg` pelas imagens reais (use imagem anexa como moodboard/emblema).
+// 4) Este arquivo é um componente de demonstração. Para produção, conecte o formulário RSVP a um backend (Netlify Functions, Firebase, Supabase ou seu servidor) e proteja a área administrativa.
+
+export default function ConviteFormaturaMedicina() {
+  // Estado local de RSVP (demo localStorage)
+  const [rsvps, setRsvps] = useState(() => {
+    try {
+      const raw = localStorage.getItem("rsvps_medicina")
+      return raw ? JSON.parse(raw) : []
+    } catch {
+      return []
+    }
+  })
+
+  const [form, setForm] = useState({ nome: "", email: "", acompanhante: "0", aceita: false, mensagem: "" })
+  const [adminMode, setAdminMode] = useState(false)
+  const [adminPass, setAdminPass] = useState("")
+
+  useEffect(() => {
+    localStorage.setItem("rsvps_medicina", JSON.stringify(rsvps))
+  }, [rsvps])
+
+  function handleChange(e) {
+    const { name, value, type, checked } = e.target
+    setForm(prev => ({ ...prev, [name]: type === "checkbox" ? checked : value }))
+  }
+
+  function enviarRSVP(e) {
+    e.preventDefault()
+    const novo = { id: Date.now(), ...form }
+    setRsvps(prev => [novo, ...prev])
+    setForm({ nome: "", email: "", acompanhante: "0", aceita: false, mensagem: "" })
+    alert("Confirmação enviada. Obrigado!")
+  }
+
+  function entrarAdmin(e) {
+    e.preventDefault()
+    // DEMO: senha simples; em produção, usar autenticação real
+    if (adminPass === "minhaSenhaSegura") {
+      setAdminMode(true)
+      setAdminPass("")
+    } else {
+      alert("Senha administrativa incorreta (demo). Em produção use OAuth / Auth provider.")
+    }
+  }
+
+  function exportCSV() {
+    const header = ["id", "nome", "email", "acompanhante", "aceita", "mensagem", "data"]
+    const rows = rsvps.map(r => [r.id, r.nome, r.email, r.acompanhante, r.aceita, (r.mensagem||"").replace(/\n/g, " "), new Date(r.id).toLocaleString()])
+    const csv = [header, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n")
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "rsvps_formatura_medicina.csv"
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  function limparRSVPs() {
+    if (confirm("Remover todas as confirmações (apenas demo)?")) {
+      setRsvps([])
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-matteBlack text-white font-sans">
+      {/* Container geral com background texturizado (veludo + mármore) */}
+      <div
+        className="min-h-screen bg-cover bg-center"
+        style={{
+          backgroundImage: "linear-gradient(rgba(3,7,5,0.6), rgba(3,7,5,0.6)), url('/assets/moodboard.jpg')",
+        }}
+      >
+        {/* Header sticky */}
+        <header className="sticky top-0 z-40 bg-black bg-opacity-80 backdrop-blur-sm">
+          <nav className="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <img src="/assets/emblema.png" alt="Brasão Medicina" className="h-12 w-12 object-contain" />
+              <div>
+                <h1 className="text-gold-400 font-serif text-xl">Formatura Medicina — Turma XVI</h1>
+                <p className="text-xs text-gray-300">UESF — Universidade Estadual da Feira de Santana</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <a href="#convite" className="text-sm uppercase tracking-wide border-b border-transparent hover:border-gold-400 transition">Convite</a>
+              <a href="#programa" className="text-sm uppercase tracking-wide">Programa</a>
+              <a href="#formandos" className="text-sm uppercase tracking-wide">Formandos</a>
+              <a href="#rsvp" className="px-4 py-2 bg-gold-600 bg-opacity-10 rounded-md text-gold-300 text-sm">Confirmar Presença</a>
+              <button onClick={() => setAdminMode(m => false)} className="ml-2 text-xs text-gray-300">Sair Admin</button>
+            </div>
+          </nav>
+        </header>
+
+        {/* Hero / convite */}
+        <main className="max-w-6xl mx-auto px-6 py-14">
+          <section id="convite" className="bg-[rgba(0,0,0,0.45)] border border-gold-700 rounded-2xl p-8 backdrop-blur-sm">
+            <div className="grid lg:grid-cols-2 gap-8 items-center">
+              <aside className="flex flex-col items-start gap-6">
+                <div className="w-full flex items-center gap-4">
+                  <div className="rounded-lg overflow-hidden shadow-2xl border border-gold-700" style={{ width: 220, height: 140 }}>
+                    {/* Mockup do convite físico — substitua pela foto do convite em anexo */}
+                    <img src="/assets/convite_mockup.jpg" alt="Convite físico" className="w-full h-full object-cover" />
+                  </div>
+
+                  <div>
+                    <h2 className="font-serif text-3xl text-gold-300">Cerimônia de Colação de Grau</h2>
+                    <p className="mt-1 text-gray-200">Data: 12 de Dezembro de 2025 — 19:00</p>
+                    <p className="text-gray-300">Local: Auditório Principal — UESF</p>
+                  </div>
+                </div>
+
+                <div className="mt-4 text-gray-200">
+                  <p className="leading-relaxed">É com grande honra que a turma de Medicina da UESF convida Vossa Senhoria para a cerimônia de Colação de Grau. Contamos com a sua presença para celebrar essa etapa tão significativa.</p>
+                </div>
+
+                <div className="mt-6">
+                  <a href="#rsvp" className="inline-block px-6 py-3 border border-gold-600 rounded-md font-medium text-gold-200">Confirmar Presença</a>
+                </div>
+              </aside>
+
+              <div className="p-6 rounded-xl border border-gold-700 bg-gradient-to-b from-[rgba(0,0,0,0.2)] to-[rgba(0,0,0,0.35)]">
+                {/* Emblema central com destaque dourado */}
+                <div className="flex flex-col items-center justify-center">
+                  <div className="w-56 h-56 rounded-full flex items-center justify-center border-4 border-gold-700 shadow-xl bg-[rgba(0,0,0,0.35)]">
+                    <img src="/assets/emblema_gold.png" alt="Brasão dourado" className="w-40 h-40 object-contain" />
+                  </div>
+
+                  <h3 className="mt-6 font-serif text-2xl text-gold-300">Convite Oficial — Medicina</h3>
+                  <p className="text-sm mt-2 text-gray-300">Traje: Passeio Completo / Black Tie opcional</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Programa e linhas divisórias douradas */}
+          <section id="programa" className="mt-12">
+            <div className="border-l-2 border-gold-600 pl-6">
+              <h4 className="font-serif text-2xl text-gold-300">Programa</h4>
+              <ol className="mt-4 list-decimal list-inside text-gray-200 leading-relaxed">
+                <li>Abertura</li>
+                <li>Hino Nacional</li>
+                <li>Palavra do Diretor</li>
+                <li>Entrega de Diplomas</li>
+                <li>Encerramento</li>
+              </ol>
+            </div>
+          </section>
+
+          {/* Galeria dos formandos */}
+          <section id="formandos" className="mt-12">
+            <h4 className="font-serif text-2xl text-gold-300">Formandos</h4>
+            <div className="mt-6 grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              {/* Exemplo de cartão com moldura dourada */}
+              {[1,2,3,4,5,6,7,8].map(i => (
+                <figure key={i} className="bg-[rgba(0,0,0,0.45)] border border-gold-700 rounded-lg p-4 text-center">
+                  <div className="w-full h-44 overflow-hidden rounded-md border-2 border-gold-700 bg-gray-900">
+                    <img src={`/assets/formando_${i}.jpg`} alt={`Formando ${i}`} className="w-full h-full object-cover mix-blend-multiply" />
+                  </div>
+                  <figcaption className="mt-3 text-sm text-gray-100">Nome do Formando {i}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+
+          {/* RSVP */}
+          <section id="rsvp" className="mt-12 bg-[rgba(0,0,0,0.5)] border border-gold-700 rounded-2xl p-8">
+            <h4 className="font-serif text-2xl text-gold-300">Confirmar Presença</h4>
+            <p className="text-gray-300 mt-2">Preencha os dados abaixo para confirmar sua presença. Você receberá um e-mail de confirmação.</p>
+
+            <form onSubmit={enviarRSVP} className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input name="nome" value={form.nome} onChange={handleChange} required placeholder="Nome completo" className="p-3 rounded-md bg-black bg-opacity-40 border border-gold-700 outline-none" />
+              <input name="email" value={form.email} onChange={handleChange} required type="email" placeholder="Email" className="p-3 rounded-md bg-black bg-opacity-40 border border-gold-700 outline-none" />
+              <select name="acompanhante" value={form.acompanhante} onChange={handleChange} className="p-3 rounded-md bg-black bg-opacity-40 border border-gold-700">
+                <option value="0">Sem acompanhante</option>
+                <option value="1">1 acompanhante</option>
+                <option value="2">2 acompanhantes</option>
+              </select>
+
+              <div className="flex items-center gap-2">
+                <input type="checkbox" name="aceita" checked={form.aceita} onChange={handleChange} className="w-4 h-4" />
+                <label className="text-gray-200">Declaro que aceito receber comunicações sobre a cerimônia.</label>
+              </div>
+
+              <textarea name="mensagem" value={form.mensagem} onChange={handleChange} placeholder="Mensagem (opcional)" className="sm:col-span-2 p-3 rounded-md bg-black bg-opacity-40 border border-gold-700" />
+
+              <div className="sm:col-span-2 flex gap-3">
+                <button type="submit" className="px-6 py-3 rounded-md border border-gold-600 bg-gold-700 text-black font-medium">Confirmar Presença</button>
+                <button type="button" onClick={() => setForm({ nome: "", email: "", acompanhante: "0", aceita: false, mensagem: "" })} className="px-4 py-3 rounded-md border border-gold-700">Limpar</button>
+              </div>
+            </form>
+
+            {/* Área administrativa simples (demo) */}
+            {!adminMode ? (
+              <form onSubmit={entrarAdmin} className="mt-6 flex items-center gap-3">
+                <input type="password" value={adminPass} onChange={e => setAdminPass(e.target.value)} placeholder="Senha administrativa (demo)" className="p-2 bg-black bg-opacity-30 border border-gold-700 rounded-md" />
+                <button type="submit" className="px-4 py-2 rounded-md border border-gold-600">Entrar Admin</button>
+              </form>
+            ) : (
+              <div className="mt-6 bg-[rgba(0,0,0,0.6)] border border-gold-800 p-4 rounded-lg">
+                <h5 className="font-serif text-lg text-gold-300">Painel Administrativo (demo)</h5>
+                <p className="text-sm text-gray-300 mt-2">Lista de confirmações recebidas (armazenadas localmente). Para produção, conecte a um banco de dados seguro.</p>
+
+                <div className="mt-4 max-h-64 overflow-auto">
+                  {rsvps.length === 0 ? (
+                    <p className="text-gray-300">Nenhuma confirmação ainda.</p>
+                  ) : (
+                    <table className="w-full text-left text-sm">
+                      <thead>
+                        <tr className="text-gray-300 border-b border-gold-600">
+                          <th>Nome</th>
+                          <th>Email</th>
+                          <th>Acomp.</th>
+                          <th>Mensagem</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rsvps.map(r => (
+                          <tr key={r.id} className="align-top text-gray-100 border-b border-[rgba(255,255,255,0.03)]">
+                            <td className="py-2">{r.nome}</td>
+                            <td>{r.email}</td>
+                            <td>{r.acompanhante}</td>
+                            <td>{r.mensagem}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+
+                <div className="mt-4 flex gap-3">
+                  <button onClick={exportCSV} className="px-4 py-2 rounded-md border border-gold-600">Exportar CSV</button>
+                  <button onClick={limparRSVPs} className="px-4 py-2 rounded-md border border-red-600 text-red-300">Limpar (demo)</button>
+                  <button onClick={() => setAdminMode(false)} className="px-4 py-2 rounded-md border border-gold-700">Sair</button>
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* Rodapé */}
+          <footer className="mt-12 text-center text-gray-400">
+            <p>© {new Date().getFullYear()} Turma de Medicina — UESF. Projeto de convite digital.</p>
+          </footer>
+        </main>
+      </div>
+
+      {/* Estilos Tailwind esperados:
+          - Paleta: Dark Emerald (usar classes utilitárias personalizadas), Matte Black, Brushed Gold.
+          - Recomenda-se adicionar no tailwind.config.js cores personalizadas:
+              colors: { gold: { 300: '#D4AF37', 400: '#C9A33A', 600: '#A67C00' }, emerald: '#0B6B56', matteBlack: '#030709' }
+          - Fonts no index.html: Playfair Display (títulos serif) + Inter/Merriweather para corpo.
+      */}
+
+    </div>
+  )
+}
